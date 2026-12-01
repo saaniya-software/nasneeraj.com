@@ -7,6 +7,20 @@
 const { verifyTurnstile } = require("./lib/turnstile");
 const { unsubscribeEmail, configuredAudienceIds } = require("./lib/resend-audiences");
 const { normalizeEmail, verifyUnsubscribeToken } = require("./lib/unsubscribe-token");
+const { writeConsentMirror } = require("./lib/consent-mirror");
+const crypto = require("crypto");
+
+const SOURCE_PAGE = "saaniya-software.com/unsubscribe";
+
+function hashIp(ip) {
+  if (!ip || ip === "unknown") return "";
+  const salt = process.env.CONSENT_IP_HASH_SALT || "saaniya-subscribe-v1";
+  return crypto.createHash("sha256").update(`${salt}:${ip}`).digest("hex").slice(0, 16);
+}
+
+function emailTag(email) {
+  return crypto.createHash("sha256").update(email).digest("hex").slice(0, 10);
+}
 
 /** @type {Map<string, { count: number, reset: number }>} */
 const rateBuckets = globalThis.__saaniyaUnsubRate || new Map();
@@ -107,9 +121,10 @@ module.exports = async function handler(req, res) {
     return;
   }
 
+  // Honeypot: browser autofill can fill hidden fields for real people, so never skip the
+  // unsubscribe on it. Bots are stopped by Turnstile + the rate limit instead.
   if (body.website || body.company_url) {
-    safeReply(res, 200, { ok: true, message: "You have been unsubscribed." });
-    return;
+    console.warn("[unsubscribe] honeypot field filled; continuing with normal verification");
   }
 
   const signingSecret = process.env.UNSUBSCRIBE_SIGNING_SECRET?.trim();
@@ -117,10 +132,10 @@ module.exports = async function handler(req, res) {
   if (token && signingSecret) {
     const check = verifyUnsubscribeToken(email, interests, token);
     tokenOk = check.ok;
-    if (!tokenOk && oneClick) {
-      safeReply(res, 400, { error: "This unsubscribe link is invalid or expired." });
-      return;
-    }
+  }
+  if (oneClick && !tokenOk) {
+    safeReply(res, 400, { error: "This unsubscribe link is invalid or expired." });
+    return;
   }
 
   if (!oneClick && !tokenOk) {
@@ -154,12 +169,41 @@ module.exports = async function handler(req, res) {
     console.info("[unsubscribe] reason", reason.replace(/[^\w_-]/g, "_"));
   }
 
+  const tag = emailTag(email);
   try {
+    // 1) Resend: both audiences, read back after the write. Any failure => error, no success page.
     const result = await unsubscribeEmail(apiKey, email, filtered.length ? filtered : undefined);
+    const summary = (result.results || []).map((r) => `${r.interest}=${r.ok ? r.state : "ERROR:" + r.error}`).join(" ");
     if (!result.ok) {
+      console.error("[unsubscribe] resend step FAILED", tag, summary || result.error);
       safeReply(res, 502, { error: "We could not complete unsubscribe. Try again or email hello@saaniya-software.com" });
       return;
     }
+    console.info("[unsubscribe] resend step ok", tag, summary);
+
+    // 2) Consent-mirror Sheet: the system of record. Runs even when the address is not in Resend.
+    const allInterests = new Set(["zen", "book_coplanner"]);
+    const partial = filtered.length > 0 && filtered.length < allInterests.size;
+    const now = new Date().toISOString();
+    const mirror = await writeConsentMirror(
+      {
+        email,
+        unsubscribed_date: partial ? `${now} [${filtered.join(",")}]` : now,
+        source_page: SOURCE_PAGE,
+        ip_hash: hashIp(ip),
+      },
+      { action: "unsubscribe" }
+    );
+    if (!mirror.ok || !mirror.data || mirror.data.ok !== true) {
+      console.error(
+        "[unsubscribe] consent mirror step FAILED (Resend part already applied)",
+        tag,
+        mirror.reason || (mirror.ok ? "no_confirmation_from_script" : "unknown")
+      );
+      safeReply(res, 502, { error: "We could not complete unsubscribe. Try again or email hello@saaniya-software.com" });
+      return;
+    }
+    console.info("[unsubscribe] consent mirror step ok", tag, mirror.data.action || "");
 
     safeReply(res, 200, {
       ok: true,

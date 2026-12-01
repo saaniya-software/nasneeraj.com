@@ -1,10 +1,11 @@
 /**
  * Marketing email signup → Resend Audiences (NEW LLC marketing account only).
  * Env: RESEND_API_KEY, RESEND_AUDIENCE_ZEN, RESEND_AUDIENCE_BOOK_COPLANNER
- * Optional: CONSENT_MIRROR_WEBHOOK_URL (Google Apps Script / Sheet append)
+ * Optional: CONSENT_MIRROR_WEBHOOK_URL (Google Apps Script / Sheet append), CONSENT_MIRROR_SECRET
  * Do not use the older nasneeraj.com transactional Resend key here.
  */
 const crypto = require("crypto");
+const { writeConsentMirror } = require("./lib/consent-mirror");
 
 /** @type {Map<string, { count: number, reset: number }>} */
 const rateBuckets = globalThis.__saaniyaSubscribeRate || new Map();
@@ -105,23 +106,6 @@ async function addToAudience(apiKey, audienceId, { email, firstName }) {
   return data;
 }
 
-async function writeConsentMirror(row) {
-  const url = process.env.CONSENT_MIRROR_WEBHOOK_URL?.trim();
-  if (!url) return { skipped: true };
-
-  const r = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(row),
-  });
-  if (!r.ok) {
-    const text = await r.text();
-    console.error("[subscribe] consent mirror failed", r.status, text.slice(0, 200));
-    return { ok: false };
-  }
-  return { ok: true };
-}
-
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") {
     res.status(405).json({ error: "Method not allowed" });
@@ -200,7 +184,9 @@ module.exports = async function handler(req, res) {
       await addToAudience(apiKey, id, { email, firstName });
     }
 
-    await writeConsentMirror({
+    // Resend (the working half) is already written. A mirror failure is logged loudly by
+    // writeConsentMirror (reason + status) but must not undo or hide the Resend signup.
+    const mirror = await writeConsentMirror({
       email,
       first_name: firstName || "",
       audiences: interests.join(","),
@@ -208,7 +194,10 @@ module.exports = async function handler(req, res) {
       source_page: sourcePage,
       consent_text_version: CONSENT_TEXT_VERSION,
       ip_hash: hashIp(ip),
-    });
+    }, { action: "subscribe" });
+    if (!mirror.ok) {
+      console.error("[subscribe] consent mirror NOT written", mirror.reason || "unknown");
+    }
 
     res.status(200).json({
       ok: true,
