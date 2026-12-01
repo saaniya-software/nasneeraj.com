@@ -45,34 +45,16 @@
       "permanent": true
     },
     {
-      "source": "/sign-in",
+      "source": "/:path*",
       "has": [{ "type": "host", "value": "saarthee.nasneeraj.com" }],
-      "destination": "https://saarthee-coplanner.vercel.app/sign-in",
-      "permanent": false
+      "destination": "https://saarthee.saaniya-software.com/:path*",
+      "permanent": true
     },
     {
-      "source": "/sign-up",
+      "source": "/",
       "has": [{ "type": "host", "value": "saarthee.nasneeraj.com" }],
-      "destination": "https://saarthee-coplanner.vercel.app/sign-up",
-      "permanent": false
-    },
-    {
-      "source": "/legal/:path*",
-      "has": [{ "type": "host", "value": "saarthee.nasneeraj.com" }],
-      "destination": "https://saarthee-coplanner.vercel.app/legal/:path*",
-      "permanent": false
-    },
-    {
-      "source": "/help/:path*",
-      "has": [{ "type": "host", "value": "saarthee.nasneeraj.com" }],
-      "destination": "https://saarthee-coplanner.vercel.app/help/:path*",
-      "permanent": false
-    },
-    {
-      "source": "/help",
-      "has": [{ "type": "host", "value": "saarthee.nasneeraj.com" }],
-      "destination": "https://saarthee-coplanner.vercel.app/help",
-      "permanent": false
+      "destination": "https://saarthee.saaniya-software.com/",
+      "permanent": true
     },
     {
       "source": "/guruvidyazen",
@@ -86,16 +68,6 @@
     }
   ],
   "rewrites": [
-    {
-      "source": "/",
-      "has": [
-        {
-          "type": "host",
-          "value": "saarthee.nasneeraj.com"
-        }
-      ],
-      "destination": "/saarthee.html"
-    },
     {
       "source": "/",
       "destination": "/index.html"
