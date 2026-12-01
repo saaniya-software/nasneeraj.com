@@ -105,24 +105,64 @@ async function addToAudience(apiKey, audienceId, { email, firstName }) {
   return data;
 }
 
-async function writeConsentMirror(row) {
-  const url = process.env.CONSENT_MIRROR_WEBHOOK_URL?.trim();
-  if (!url) return { skipped: true };
+function describeUrl(u) {
+  try {
+    const x = new URL(u);
+    return `${x.host}${x.pathname.replace(/\/macros\/s\/[^/]+/, "/macros/s/<id>")}`;
+  } catch {
+    return "invalid-url";
+  }
+}
 
-  const r = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(row),
-  });
-  if (!r.ok) {
-    const text = await r.text();
-    console.error("[subscribe] consent mirror failed", r.status, text.slice(0, 200));
-    return { ok: false };
+/**
+ * POST one consent-evidence row to the Apps Script web app.
+ * Apps Script answers a successful doPost with 302 -> script.googleusercontent.com;
+ * fetch follows it (as GET) and returns the doPost output. A Google HTML page
+ * (sign-in / "You need access", HTTP 403 or 200) means the web app deployment
+ * is not reachable anonymously, so doPost never ran and no row was written.
+ */
+async function writeConsentMirror(row, fetchImpl = fetch) {
+  const url = process.env.CONSENT_MIRROR_WEBHOOK_URL?.trim();
+  if (!url) {
+    console.warn("[subscribe] consent mirror skipped: CONSENT_MIRROR_WEBHOOK_URL not set");
+    return { skipped: true };
+  }
+
+  let r;
+  try {
+    r = await fetchImpl(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(row),
+      redirect: "follow",
+    });
+  } catch (err) {
+    console.error("[subscribe] consent mirror network error", describeUrl(url), String(err?.message || err).slice(0, 200));
+    return { ok: false, reason: "network" };
+  }
+
+  const text = await r.text().catch(() => "");
+  const contentType = String(r.headers?.get?.("content-type") || "");
+  const looksHtml = /text\/html/i.test(contentType) || /^\s*<!doctype html|^\s*<html/i.test(text);
+  const where = `${describeUrl(url)} -> ${describeUrl(r.url || url)}${r.redirected ? " (redirected)" : ""}`;
+
+  if (!r.ok || looksHtml) {
+    const reason = r.status === 401 || r.status === 403 || looksHtml ? "apps_script_access" : "http";
+    console.error(
+      "[subscribe] consent mirror failed",
+      r.status,
+      reason,
+      where,
+      reason === "apps_script_access"
+        ? "web app must be deployed Execute as: Me, Who has access: Anyone, using the /exec URL"
+        : text.slice(0, 200)
+    );
+    return { ok: false, status: r.status, reason };
   }
   return { ok: true };
 }
 
-module.exports = async function handler(req, res) {
+async function handler(req, res) {
   if (req.method !== "POST") {
     res.status(405).json({ error: "Method not allowed" });
     return;
@@ -222,4 +262,7 @@ module.exports = async function handler(req, res) {
       message: "Thanks — you're on the list. Watch for a welcome email soon.",
     });
   }
-};
+}
+
+module.exports = handler;
+module.exports.writeConsentMirror = writeConsentMirror;
