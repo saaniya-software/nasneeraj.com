@@ -19,3 +19,6 @@ scripts/export-cursor-chats.mjs
 scripts/setup-sync-scheduler.ps1
 
 # Backup hub lives outside repos: OneDrive/AI life/cursor-backup/
+
+# Apps Script source is documentation, not a site asset.
+docs/ops/*.gs
