@@ -1,0 +1,78 @@
+---
+description: Saaniya AI work routing — which system owns a task, fallback order, and GitHub handoff
+alwaysApply: true
+---
+
+# Saaniya AI Work Routing
+
+Full protocol Page: https://cursor.com/canvas/store-ef70dcc2-c19f-4350-8744-123d67c62699/d31b5971-7b4e-4c50-906c-bc55df59c32c
+Credit plan Page: https://cursor.com/canvas/store-ef70dcc2-c19f-4350-8744-123d67c62699/2edc2513-c3e3-4399-8292-9be3a3b66b4c
+
+## Hard rules
+- No fintech and no HIPAA services, on any system, including AWS.
+- One owner per task. Never run the same task on two systems at once.
+- Git (GitHub) is the only handoff. Hand over a branch or PR, never pasted code.
+- Claude on Bedrock bills to the card (not covered by AWS credits). Last resort only; state the reason in the PR.
+
+## Step 1: Level the task
+- L0: quick question or chat, no code change.
+- L1: small edit or bugfix, 1 file.
+- L2: single feature, 2 to 5 files.
+- L3: multi-file feature or new module, may touch schema.
+- L4: new product scaffold or architecture (SIS/LMS, EMR non-US, Office Suite, GuruVidyaZen, CoPlanner v2, Saarthee Fleet, Riyaz Studio).
+If unsure, plan at the higher level and code with the cheaper model. Re-level if the task grows.
+
+## Step 2: Pick the system
+- Research, planning, specs, docs, PR review, business ops: Grok Bot (any level).
+- Coding (UI, backend, bugfix, feature): Cursor Pro+ is PRIMARY at every level, including Cursor / Grok Build cloud agents launched by a Grok Bot.
+- AWS-specific logic (IAM, Lambda, Bedrock, CDK): Amazon Q Developer Pro, or the AWS Core connector via the AWS integration bot.
+- New scaffolds from a spec (L3/L4): Kiro, only in months a seat is active; otherwise Cursor.
+- Marketing (CRMs, Meta products, email campaigns, marketing videos, social posts): Muse is PRIMARY.
+- Manual and smoke testing in a real browser (after a merge or deploy): Muse is PRIMARY.
+- Muse is connected to GitHub: it owns the Saaniya ops repo and codes on other projects as a backup (weekly tokens plus bonus tokens; personal and Saaniya accounts). Its code goes through GitHub like everyone else; Google Drive is only for marketing briefs, assets and smoke-test results.
+
+## Operating model
+- The Cursor IDE is the user's gatekeeper: work is routed from there.
+- Grok Bot is the background dispatcher: AWS, routines, reminders, cloud agents, Drive handoffs to Muse, PR review.
+- Cursor has its own AWS access (a Bedrock-only key in its model settings and the AWS MCP server in its MCP settings); Grok Bot connectors do not carry over.
+- Kiro is its own IDE, signs in through IAM Identity Center, and hands off through GitHub.
+
+## Step 3: Fallback order for coding
+1. Cursor Pro+.
+2. Muse, while its weekly or bonus tokens are available (L1-L3).
+3. Bedrock first-party model inside Cursor (Qwen3 Coder or Devstral; pay per use from AWS credits).
+4. Kiro seat (20 USD/mo pooled, 500 credits, paid by AWS credits) in months when needed. Use the free kiro.dev tier (50 credits/mo) first for small work.
+5. Claude on Bedrock (card). Last resort.
+
+## Triggers
+- Cursor tokens low (placeholder: about 80% used before month-end): move L1/L2 to Bedrock in Cursor; keep Cursor for L3.
+- Cursor out and L3/L4 waiting: ask the user to add one Kiro seat (user neeraj, us-east-1 profile, prorated). Remind them to remove it in the last week of the month if the backlog is empty (a seat is billed for the whole month it is in).
+- AWS budget alert (Saaniya-Monthly-100 or Saaniya-Bedrock-40): pause optional AWS coding use and review spend. Budgets only alert; they do not stop spending.
+- Before Feb 20, 2027: remind the user to decide between Cursor Pro+ (48 USD/mo) and yearly Pro (16 USD/mo). Never move to the new X Subscription plans (switching is permanent).
+
+## Token-saving rules
+1. Cheapest model that can do the level. L0/L1 never need the strongest model.
+2. For L2+, plan first: a Grok Bot writes a one-page spec before any coding.
+3. Scope prompts: name files, goal, and out-of-scope. Do not paste whole repos.
+4. Reuse specs: keep SPEC.md / CONTEXT.md in the repo and point agents to them.
+5. Do research in Grok, not in the coding tool.
+6. Review in slices: one PR or module at a time.
+7. After two failed attempts, stop and rewrite the spec or change system.
+
+## Handoff protocol
+Bridge: a Grok Bot can launch and manage Cursor / Grok Build cloud agents directly on GitHub repos, and reads repos and PRs through the GitHub and Cursor Origin connectors. A separate Cursor CLI connector is not connected yet.
+1. Level and triage (Grok Bot): assign the level, pick the owner system, decide if a cloud agent does the coding.
+2. Spec file (Grok Bot): docs/specs/<task-id>-<topic>.md with Goal, Level, Files in scope, Acceptance checks, Out of scope, Owner system.
+3. Launch the cloud agent (Grok Bot) on the GitHub repo with the spec.
+4. Branch: <system>/<task-id>-<topic> (cursor/, kiro/, q/, bedrock/, muse/).
+5. The owner or cloud agent codes only what the spec lists, in small commits.
+6. The cloud agent opens the PR. PR body: link the spec, state level, system used, and any fallback used and why.
+7. A Grok Bot reviews the PR against the acceptance checks; Amazon Q also checks AWS parts.
+8. After merge or deploy, hand the smoke test to Muse with the URL and acceptance checks; Muse reports pass or fail back to the PR or the Grok Bot.
+9. Update the spec status and note the system used.
+
+## Daily and weekly
+- Each task: level it, pick the system, write the spec for L2+, name one owner.
+- Daily: check remaining Cursor and Muse tokens; apply triggers; confirm every open PR has a spec link and reviewer.
+- Weekly: review which tasks used fallbacks and why; check AWS credit use against the credit plan; decide whether to keep or remove an active Kiro seat.
+- Month end: remove any idle Kiro seat; note Cursor usage for the Feb 20, 2027 renewal decision.
