@@ -1,5 +1,5 @@
 ---
-description: Saaniya AI work routing — which system owns a task, fallback order, and GitHub handoff
+description: Saaniya AI work routing rules
 alwaysApply: true
 ---
 
@@ -12,7 +12,7 @@ Credit plan Page: https://cursor.com/canvas/store-ef70dcc2-c19f-4350-8744-123d67
 - No fintech and no HIPAA services, on any system, including AWS.
 - One owner per task. Never run the same task on two systems at once.
 - Git (GitHub) is the only handoff. Hand over a branch or PR, never pasted code.
-- Claude on Bedrock bills to the card (not covered by AWS credits). Last resort only; state the reason in the PR.
+- Claude on Bedrock is covered by the AWS Activate credit (Activate terms 1.2, Bedrock 3P model spend), not by the smaller promotional credits. Use it after the cheaper Bedrock models; state the reason in the PR.
 
 ## Step 1: Level the task
 - L0: quick question or chat, no code change.
@@ -34,18 +34,20 @@ If unsure, plan at the higher level and code with the cheaper model. Re-level if
 ## Operating model
 - The Cursor IDE is the user's gatekeeper: work is routed from there.
 - Grok Bot is the background dispatcher: AWS, routines, reminders, cloud agents, Drive handoffs to Muse, PR review.
-- Cursor has its own AWS access (a Bedrock-only key in its model settings and the AWS MCP server in its MCP settings); Grok Bot connectors do not carry over.
+- Cursor has its own AWS access through IAM user cursor-bedrock (Bedrock invoke + read-only): the key sits in Cursor's AWS Bedrock model setting and in the AWS CLI profile saaniya-cursor on the user's Windows Surface, which also feeds the AWS MCP server. Grok Bot connectors do not carry over.
+- Cursor's built-in Bedrock setting routes ONLY Anthropic Claude models. Keep the Bedrock toggle off unless a Bedrock Claude model is picked.
+- Qwen3 Coder / Devstral / DeepSeek are reached from Cursor by running the `bedrock-ask` helper script in the terminal (AWS CLI converse call with profile saaniya-cursor), from Grok Bot via the AWS Core connector, or from Kiro. Do not use Cursor's OpenAI base-URL override for them (breaks Agent mode and Cursor's own models).
 - Kiro is its own IDE, signs in through IAM Identity Center, and hands off through GitHub.
 
 ## Step 3: Fallback order for coding
 1. Cursor Pro+.
 2. Muse, while its weekly or bonus tokens are available (L1-L3).
-3. Bedrock first-party model inside Cursor (Qwen3 Coder or Devstral; pay per use from AWS credits).
-4. Kiro seat (20 USD/mo pooled, 500 credits, paid by AWS credits) in months when needed. Use the free kiro.dev tier (50 credits/mo) first for small work.
-5. Claude on Bedrock (card). Last resort.
+3. Qwen3 Coder (qwen.qwen3-coder-next) or Devstral (mistral.devstral-2-123b) on Bedrock, paid from AWS credits: Cursor sends scoped side tasks (boilerplate, tests, docs, refactors of named files, diff review) through `bedrock-ask` and applies the result itself; Grok Bot uses them through the AWS Core connector. Good for L0-L2.
+4. Claude on Bedrock (us.anthropic.claude-sonnet-4-6, Haiku 4.5) inside Cursor's Bedrock setting, paid from the Activate credit. For L2-L3 when Cursor's own tokens are out.
+5. Kiro seat (20 USD/mo pooled, 500 credits, paid by AWS credits) in months when needed. Use the free kiro.dev tier (50 credits/mo) first for small work.
 
 ## Triggers
-- Cursor tokens low (placeholder: about 80% used before month-end): move L1/L2 to Bedrock in Cursor; keep Cursor for L3.
+- Cursor tokens low (placeholder: about 80% used before month-end): move L0-L2 side tasks to Qwen/Devstral via bedrock-ask; keep Cursor's own models for L3.
 - Cursor out and L3/L4 waiting: ask the user to add one Kiro seat (user neeraj, us-east-1 profile, prorated). Remind them to remove it in the last week of the month if the backlog is empty (a seat is billed for the whole month it is in).
 - AWS budget alert (Saaniya-Monthly-100 or Saaniya-Bedrock-40): pause optional AWS coding use and review spend. Budgets only alert; they do not stop spending.
 - Before Feb 20, 2027: remind the user to decide between Cursor Pro+ (48 USD/mo) and yearly Pro (16 USD/mo). Never move to the new X Subscription plans (switching is permanent).
