@@ -78,3 +78,6 @@ Bridge: a Grok Bot can launch and manage Cursor / Grok Build cloud agents direct
 - Daily: check remaining Cursor and Muse tokens; apply triggers; confirm every open PR has a spec link and reviewer.
 - Weekly: review which tasks used fallbacks and why; check AWS credit use against the credit plan; decide whether to keep or remove an active Kiro seat.
 - Month end: remove any idle Kiro seat; note Cursor usage for the Feb 20, 2027 renewal decision.
+
+## Stack status (Dec 12, 2026 CT)
+GitHub Action needs-bedrock is LIVE (IAM github-bedrock, no billing). Cursor Bedrock toggle stays OFF. Today's log and agent schedules: saaniya-software/nas-ops-hub docs/ops/calendar-2026-12-12.md and docs/ops/task-log.md.
