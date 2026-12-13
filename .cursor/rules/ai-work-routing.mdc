@@ -41,7 +41,7 @@ If unsure, plan at the higher level and code with the cheaper model. Re-level if
 
 ## Step 3: Fallback order for coding
 1. Cursor Pro+.
-2. Muse, while its weekly or bonus tokens are available (L1-L3).
+2. Muse, in this order: Neeraj Muse weekly, Saaniya Muse weekly, Neeraj Muse additional, Saaniya Muse additional (L1-L3).
 3. Qwen3 Coder (qwen.qwen3-coder-next) or Devstral (mistral.devstral-2-123b) on Bedrock, paid from AWS credits: Cursor sends scoped side tasks (boilerplate, tests, docs, refactors of named files, diff review) through `bedrock-ask` and applies the result itself; Grok Bot uses them through the AWS Core connector. Good for L0-L2.
 4. Claude on Bedrock (us.anthropic.claude-sonnet-4-6, Haiku 4.5) via GitHub Action eeds-bedrock\ on nas-ops-hub (IAM \github-bedrock\, LIVE Dec 12 smoke #67/#68) or \edrock-ask\ — Cursor Bedrock toggle stays OFF. Paid from the Activate credit. For L2-L3 when Cursor's own tokens are out.
 5. Kiro seat (20 USD/mo pooled, 500 credits, paid by AWS credits) in months when needed. Use the free kiro.dev tier (50 credits/mo) first for small work.
