@@ -131,6 +131,12 @@
                         <td>Live</td>
                     </tr>
                     <tr>
+                        <td>Meta Platforms, Inc.</td>
+                        <td>(a) Meta Model API (Muse Spark/Wonder models): AI inference for Saarthee CoPlanner non-Google assistant turns, served directly or through Vercel AI Gateway (zero-data-retention routing is requested on the gateway path; direct fallback does not carry that routing); (b) advertising platform and WhatsApp Business Cloud API: planned, not yet in use</td>
+                        <td>For (a): recent assistant messages and system context, plus non-Google content the user asks the agent to process, including non-Google mail, calendar, tasks, files, saved memories, and tool results. Google Calendar, Drive, Contacts, and Gmail data (including Gmail IMAP) is never sent to Meta. Muse the consumer app is not a Saaniya subprocessor</td>
+                        <td>Live for (a); (b) planned — not yet in use</td>
+                    </tr>
+                    <tr>
                         <td>Microsoft Corporation</td>
                         <td>Entra ID (sign-in) and Microsoft Graph (Outlook mail and calendar) for CoPlanner, user-connected</td>
                         <td>Account identifiers; mail and calendar content the user connects</td>
@@ -214,12 +220,6 @@
                         <td>Planned — not yet in use</td>
                     </tr>
                     <tr>
-                        <td>Meta Platforms, Inc.</td>
-                        <td>(a) Model API (Muse models): AI inference for CoPlanner v2, path 1; (b) advertising platform (advertiser-side only); (c) WhatsApp Business Cloud API</td>
-                        <td>For (a): user content the user asks the agent to process, per the stated agent purpose</td>
-                        <td>Coming soon — path 1 not yet live; WhatsApp planned</td>
-                    </tr>
-                    <tr>
                         <td>Razorpay</td>
                         <td>Payment processing</td>
                         <td>—</td>
@@ -231,6 +231,7 @@
 
         <h2>Change log</h2>
         <ul class="changelog">
+            <li>2026-12-25: Moved Meta Platforms, Inc. to live vendors for the Meta Model API (Muse models) used for Saarthee CoPlanner non-Google assistant turns; Google Calendar, Drive, Contacts, and Gmail data is never sent to Meta. Advertising and WhatsApp Business remain planned, not yet in use.</li>
             <li>2026-12-25: Added Functional Software, Inc. (Sentry) for CoPlanner server error monitoring after a vendor data-flow audit. AWS Bedrock remains internal code/design review only and is not listed because it does not process CoPlanner personal information.</li>
             <li>2026-11-29: Published. Draft banner and noindex removed so the vendors page is live with Master Privacy / Terms of Use (effective December 3, 2026).</li>
             <li>2026-11-25: Clarified Resend (which products send email), Vercel Blob (Fleet Manager documents, not CoPlanner), and Clerk (Vercel Marketplace) after a repo review.</li>
