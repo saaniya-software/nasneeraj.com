@@ -85,7 +85,7 @@
                     <tr>
                         <td>Anthropic</td>
                         <td>AI inference for CoPlanner (model picker fallback; briefings)</td>
-                        <td>User content the user asks the agent to process (mail, calendar, tasks, files), per the stated agent purpose</td>
+                        <td>Non-Google user content the user asks the agent to process (mail, calendar, tasks, files), per the stated agent purpose. Google Calendar, Drive, Contacts, and Gmail data (including Gmail IMAP) is never sent to Anthropic</td>
                         <td>Live</td>
                     </tr>
                     <tr>
@@ -120,8 +120,8 @@
                     </tr>
                     <tr>
                         <td>Google LLC</td>
-                        <td>(a) Vertex AI / Gemini API: AI inference for CoPlanner (default model provider); (b) Google Calendar and Drive: user-connected integrations, data flows at the user's direction; (c) Google Maps Platform: maps and location services (Fleet Manager); (d) Google Classroom: education integration (GuruVidyaZen)</td>
-                        <td>Account identifiers; calendar and Drive content the user connects; content sent for AI inference per the stated agent purpose; location data where the product uses maps. Google Calendar/Drive data is never sent to non-Google AI providers</td>
+                        <td>(a) Vertex AI / Gemini API: AI inference for CoPlanner (default model provider); (b) Google Calendar and Drive: user-connected integrations, data flows at the user's direction; (c) Google Maps Platform: maps and location services (Fleet Manager); (d) Google Classroom: education integration (GuruVidyaZen); (e) Cloud Text-to-Speech: spoken replies in CoPlanner when server voice is used</td>
+                        <td>Account identifiers; calendar and Drive content the user connects; content sent for AI inference per the stated agent purpose; location data where the product uses maps; for (e), the reply text only, sent transiently to generate speech when server voice is used, with nothing stored. Google Calendar/Drive data is never sent to non-Google AI providers</td>
                         <td>Live</td>
                     </tr>
                     <tr>
@@ -132,9 +132,9 @@
                     </tr>
                     <tr>
                         <td>Meta Platforms, Inc.</td>
-                        <td>(a) Meta Model API (Muse Spark/Wonder models): AI inference for Saarthee CoPlanner non-Google assistant turns, served directly or through Vercel AI Gateway (zero-data-retention routing is requested on the gateway path; direct fallback does not carry that routing); (b) advertising platform and WhatsApp Business Cloud API: planned, not yet in use</td>
-                        <td>For (a): recent assistant messages and system context, plus non-Google content the user asks the agent to process, including non-Google mail, calendar, tasks, files, saved memories, and tool results. Google Calendar, Drive, Contacts, and Gmail data (including Gmail IMAP) is never sent to Meta. Muse the consumer app is not a Saaniya subprocessor</td>
-                        <td>Live for (a); (b) planned — not yet in use</td>
+                        <td>(a) Meta Model API (Muse Spark/Wonder models): AI inference for Saarthee CoPlanner non-Google assistant turns, served directly or through Vercel AI Gateway (zero-data-retention routing is requested on the gateway path; direct fallback does not carry that routing); (b) WhatsApp Business: live for user-initiated support communications to +1 262-452-2475 (support only, no marketing); (c) advertising platform: planned, not yet in use</td>
+                        <td>For (a): recent assistant messages and system context, plus non-Google content the user asks the agent to process, including non-Google mail, calendar, tasks, files, saved memories, and tool results. Google Calendar, Drive, Contacts, and Gmail data (including Gmail IMAP) is never sent to Meta. For (b): the sender's phone number and message content of user-initiated support messages, processed by Meta for support communications only. Muse the consumer app is not a Saaniya subprocessor</td>
+                        <td>Live for (a) and (b); (c) planned — not yet in use</td>
                     </tr>
                     <tr>
                         <td>Microsoft Corporation</td>
@@ -157,7 +157,7 @@
                     <tr>
                         <td>OpenAI</td>
                         <td>AI inference for CoPlanner (model picker fallback)</td>
-                        <td>User content the user asks the agent to process, per the stated agent purpose</td>
+                        <td>Non-Google user content the user asks the agent to process, per the stated agent purpose. Google Calendar, Drive, Contacts, and Gmail data (including Gmail IMAP) is never sent to OpenAI</td>
                         <td>Live</td>
                     </tr>
                     <tr>
@@ -202,6 +202,7 @@
 
         <h2>Change log</h2>
         <ul class="changelog">
+            <li>2026-12-27: Added Google Cloud Text-to-Speech for CoPlanner spoken replies when server voice is used (reply text only, transient, nothing stored). WhatsApp Business is now live for user-initiated support communications to +1 262-452-2475 (phone number and message content processed by Meta; support only, no marketing); advertising remains planned, not yet in use. Clarified that Google Calendar, Drive, Contacts, and Gmail data (including Gmail IMAP) is never sent to Anthropic or OpenAI.</li>
             <li>2026-12-27: Clarified GuruVidyaZen vendor use: Microsoft 365 / Outlook business email; Sign in with Apple and App Store / Google Play distribution for the GuruVidyaZen business-to-business app when released (no in-app purchases; academy subscriptions are billed on the web); and Vercel hosting for GuruVidyaZen. AWS / Amazon Bedrock and GitHub remain internal development and code-review tools only and are not listed as live subprocessors for GuruVidyaZen customer personal information. Sentry is not enabled for GuruVidyaZen.</li>
             <li>2026-12-25: Removed Duffel and Razorpay from the planned vendors list (Neeraj decision). Neither is in use or processing personal information; either would be re-listed here before any future enablement.</li>
             <li>2026-12-25: Moved Meta Platforms, Inc. to live vendors for the Meta Model API (Muse models) used for Saarthee CoPlanner non-Google assistant turns; Google Calendar, Drive, Contacts, and Gmail data is never sent to Meta. Advertising and WhatsApp Business remain planned, not yet in use.</li>
